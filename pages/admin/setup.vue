@@ -48,7 +48,6 @@ const label = 'block text-[11px] font-semibold uppercase tracking-[0.15em] text-
         <div v-if="codeRequis">
           <label for="code" :class="label">Code d'installation</label>
           <input id="code" v-model="form.code" type="password" required autocomplete="off" :class="champ" />
-          <p class="mt-1 text-xs text-muted">Valeur de NUXT_ADMIN_SETUP_TOKEN définie sur le serveur.</p>
         </div>
         <div>
           <label for="nom" :class="label">Nom</label>
