@@ -1,6 +1,9 @@
 <script setup>
 import { items } from '~/data/phototheque.js'
 
+// Textes et images modifiables depuis /admin/site/phototheque (data/sectionsPhototheque.js).
+const c = await useContenuPage('phototheque')
+
 const categories = ['Tous', ...new Set(items.map((i) => i.categorie))]
 const filtre = ref('Tous')
 const selected = ref(null)
@@ -16,21 +19,17 @@ function toggle(nom) {
 
 <template>
   <div>
-    <PageHero
-      image="/images/placeholder/construction-site.jpg"
-      eyebrow="Photothèque"
-      lead="Chaque bien ou service peut faire l'objet d'une demande de devis directe : sélectionnez un élément et complétez le formulaire, notre équipe revient vers vous avec une proposition adaptée. Photos génériques à titre d'illustration."
-    >
-      Biens et services, <span>sur devis.</span>
+    <PageHero :image="c.banniere.image" :eyebrow="c.banniere.eyebrow" :lead="c.banniere.introduction">
+      {{ c.banniere.titre }} <span>{{ c.banniere.titre_accent }}</span>
     </PageHero>
 
     <section class="bg-white py-[120px]">
       <div class="mx-auto max-w-[1280px] px-8">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-[60px]">
           <div>
-            <p v-reveal class="eyebrow mb-4">La photothèque</p>
+            <p v-reveal class="eyebrow mb-4">{{ c.catalogue.eyebrow }}</p>
             <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir">
-              Sélectionnez, <span class="text-orange italic font-normal">nous chiffrons.</span>
+              {{ c.catalogue.titre }} <span class="text-orange italic font-normal">{{ c.catalogue.titre_accent }}</span>
             </h2>
           </div>
           <div v-reveal="200" class="flex flex-wrap gap-2" role="group" aria-label="Filtrer par catégorie">
@@ -94,8 +93,10 @@ function toggle(nom) {
     <DevisSection
       subject="Photothèque"
       :title="selected ? `Devis — ${selected}` : 'Demander un devis'"
+      :eyebrow="c.devis.eyebrow"
+      :intro="c.devis.intro"
     >
-      <template #title>Recevez <span>une proposition adaptée.</span></template>
+      <template #title>{{ c.devis.titre }} <span>{{ c.devis.titre_accent }}</span></template>
     </DevisSection>
 
     <!-- Barre de sélection flottante -->

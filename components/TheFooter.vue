@@ -1,4 +1,6 @@
 <script setup>
+import { partenaires, partenairesProvisoires } from '~/data/partenaires.js'
+
 // Bandeau d'appel adapté à chaque page. Les pages qui ont déjà un formulaire
 // de devis renvoient vers la suite logique plutôt que vers un second devis.
 // Une page absente de la liste reçoit le bandeau par défaut (celui de l'accueil).
@@ -115,6 +117,52 @@ const afficherCta = computed(() => !pagesSansCta.includes(page.value))
           </ul>
         </div>
       </div>
+
+      <!-- Nos partenaires (data/partenaires.js) -->
+      <section aria-labelledby="titre-partenaires" class="border-t border-white/10 py-10">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-8">
+          <h4 id="titre-partenaires" class="font-body text-xs font-semibold uppercase tracking-[0.15em]">Nos partenaires</h4>
+          <span v-if="partenairesProvisoires" class="px-3 py-1 rounded-full bg-white/[0.06] text-[10px] font-semibold uppercase tracking-[0.08em] text-white/40">
+            Logos provisoires
+          </span>
+        </div>
+        <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <li v-for="p in partenaires" :key="p.nom">
+            <component
+              :is="p.lien ? 'a' : 'div'"
+              :href="p.lien || undefined"
+              :target="p.lien ? '_blank' : undefined"
+              :rel="p.lien ? 'noopener' : undefined"
+              class="group flex items-center justify-center gap-2.5 h-[72px] px-4 rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/45 transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+              :title="p.nom"
+            >
+              <!-- Vrai logo -->
+              <img v-if="p.logo" :src="asset(p.logo)" :alt="p.nom" class="max-h-9 max-w-full object-contain opacity-70 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0" />
+              <!-- Logo d'exemple : symbole + nom -->
+              <template v-else>
+                <svg class="w-7 h-7 shrink-0 transition-colors duration-300 group-hover:text-palm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon v-if="p.symbole === 'hexagone'" points="12 2 21 7 21 17 12 22 3 17 3 7" />
+                  <path v-else-if="p.symbole === 'eclair'" d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />
+                  <path v-else-if="p.symbole === 'vague'" d="M2 9c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-2M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-2" />
+                  <g v-else-if="p.symbole === 'engrenage'">
+                    <circle cx="12" cy="12" r="3.5" />
+                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+                  </g>
+                  <path v-else-if="p.symbole === 'losange'" d="M12 2 22 12 12 22 2 12zM12 7l5 5-5 5-5-5z" />
+                  <g v-else>
+                    <circle cx="12" cy="12" r="9.5" />
+                    <path d="m8 12.5 2.5 2.5L16 9.5" />
+                  </g>
+                </svg>
+                <span class="min-w-0 leading-tight">
+                  <span class="block font-display text-[15px] font-bold tracking-[-0.01em] truncate">{{ p.nom }}</span>
+                  <span class="block text-[9px] font-semibold uppercase tracking-[0.18em] opacity-70 truncate">{{ p.accroche }}</span>
+                </span>
+              </template>
+            </component>
+          </li>
+        </ul>
+      </section>
 
       <div class="border-t border-white/10 pt-6 flex justify-center text-center text-[13px] text-white/50">
         <p>© {{ new Date().getFullYear() }} ACOGIM-CI. Tous droits réservés.</p>

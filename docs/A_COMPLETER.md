@@ -16,6 +16,12 @@ Légende : ☐ à faire · ☑ fait
   installations industrielles et équipes d'ACOGIM-CI.
 - ☐ **Adresse e-mail professionnelle** : absente du site (footer, contact).
 - ☐ **Horaires d'ouverture** : absents du site.
+- ☐ **Nos partenaires** (pied de page, toutes les pages) — fichier `data/partenaires.js` :
+  les 6 logos sont des **exemples fictifs** (Batilux, Ivoire Énergie, Lagune Bâtir,
+  Méca Pro, Terra Conseil, Qualis Afrique). Pour chaque vrai partenaire : nom, logo
+  (SVG ou PNG fond transparent dans `public/images/partenaires/`) et lien facultatif.
+  ⚠️ N'afficher que des partenaires réels, avec leur accord. Passer
+  `partenairesProvisoires` à `false` pour retirer la mention « Logos provisoires ».
 - ☐ **Numéro WhatsApp professionnel** : nécessaire pour le bouton WhatsApp demandé
   sur toutes les pages (cahier des charges, menu 7).
 
@@ -59,14 +65,13 @@ Légende : ☐ à faire · ☑ fait
   - résultats obtenus, si disponibles.
 - ☐ **Chiffres clés** — 🙈 **section masquée sur l'accueil** en attendant des chiffres
   vérifiables (réafficher : `afficherChiffres = true` dans `pages/index.vue`).
-  Fichier `data/chiffres.js` :
+  Modifiable dans l'admin : **/admin/site/accueil/chiffres** (valeurs par défaut dans
+  `data/sectionsAccueil.js`) :
   - `Année de référence` : actuellement **2026** (date du jour), à remplacer
     (ex. année de création) ;
   - `Projets présentés` : actuellement **3** (exemples), à remplacer par le vrai nombre
     de projets ;
-  - autres chiffres vérifiables à ajouter si souhaité (années d'expérience, clients, etc.) ;
-  - mettre à jour `dateChiffres` (date à laquelle les chiffres sont arrêtés).
-  - Les entrées à remplacer sont marquées `provisoire: true`.
+  - mettre à jour la date à laquelle les chiffres sont arrêtés.
 - ☐ **Opportunités immobilières** — 🙈 **section masquée sur l'accueil** en attendant
   les vraies annonces (réafficher : `afficherOpportunites = true` dans `pages/index.vue`).
   Fichier `data/annonces.js` : les 3 annonces sont
@@ -79,19 +84,22 @@ Légende : ☐ à faire · ☑ fait
 
 ## Menu 2 — Qui sommes-nous (`pages/qui-sommes-nous.vue`)
 
-- ☐ **Notre histoire** — fichier `data/entreprise.js` (`histoire`) : la frise contient
-  4 étapes génériques sans dates. À remplacer par l'origine de l'entreprise, les étapes
-  importantes et leurs dates. Passer `provisoire: false` pour retirer la mention
-  « Contenu provisoire ».
-- ☐ **Notre équipe** — fichier `data/entreprise.js` (`equipe`) :
+- ☐ **Notre histoire** — modifiable dans l'admin : **/admin/site/qui-sommes-nous/histoire**.
+  La frise contient 4 étapes génériques sans dates. À remplacer par l'origine de
+  l'entreprise, les étapes importantes et leurs dates. Puis passer `provisoire: false`
+  dans `data/entreprise.js` (`histoire`) pour retirer la mention « Contenu provisoire ».
+- ☐ **Notre équipe** — modifiable dans l'admin : **/admin/site/qui-sommes-nous/equipe**
+  (nom, fonction, expertise, photo de chaque membre) :
   - M. YEO Nandielè (Responsable projet) : ajouter sa photo professionnelle ;
   - Responsable du pôle immobilier : nom, photo ;
   - Responsable du pôle industriel : nom, photo ;
-  - ajouter la direction et les experts techniques ;
-  - passer `provisoire: false` une fois complété.
+  - ajouter la direction et les experts techniques (3 membres maximum dans l'admin
+    pour l'instant ; en ajouter dans `data/entreprise.js` et `data/sectionsQuiSommesNous.js`) ;
+  - passer `provisoire: false` dans `data/entreprise.js` (`equipe`) une fois complété.
   - ⚠️ Ne présenter que des diplômes et certifications justifiables.
 - ☐ **Photos** de la page (actuellement `about-main.jpg`, `about-overlay.jpg`,
-  `cta-bg.jpg`).
+  `cta-bg.jpg`) : remplaçables dans l'admin, **/admin/site/qui-sommes-nous**
+  (sections Bannière, Présentation générale, Vision et mission, Nos deux pôles).
 
 ---
 

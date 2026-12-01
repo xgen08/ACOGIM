@@ -5,41 +5,31 @@ import { projets } from '~/data/projets.js'
 const offre = items.find((i) => i.categorie === 'Construction')
 const projetsConstruction = projets.filter((p) => p.categorie === 'Construction')
 
-const demarche = [
-  {
-    color: 'text-forest',
-    titre: 'Étude & conception',
-    desc: 'Analyse du terrain, plans, budget prévisionnel et permis de construire.'
-  },
-  {
-    color: 'text-orange',
-    titre: 'Réalisation',
-    desc: 'Suivi de chantier, contrôle qualité et respect des délais convenus.'
-  },
-  {
-    color: 'text-forest',
-    titre: 'Gestion & vente',
-    desc: 'Mise en location, gestion locative ou mise en vente du bien livré.'
-  }
-]
+// Textes et images modifiables depuis /admin/site/construction (data/sectionsConstruction.js).
+const c = await useContenuPage('construction')
+
+// Démarche : couleurs ici, textes depuis le contenu.
+const demarche = computed(() =>
+  ['text-forest', 'text-orange', 'text-forest'].map((color, i) => ({
+    color,
+    titre: c.value.demarche[`etape_${i + 1}_titre`],
+    desc: c.value.demarche[`etape_${i + 1}_texte`]
+  }))
+)
 </script>
 
 <template>
   <div>
-    <PageHero
-      image="/images/placeholder/construction-site.jpg"
-      eyebrow="Nos activités / Construction"
-      lead="Du terrain à la livraison, ACOGIM-CI pilote vos projets de construction et assure la gestion locative ou la revente des biens livrés."
-    >
-      Construction, gestion et vente de <span>biens immobiliers.</span>
+    <PageHero :image="c.banniere.image" :eyebrow="c.banniere.eyebrow" :lead="c.banniere.introduction">
+      {{ c.banniere.titre }} <span>{{ c.banniere.titre_accent }}</span>
     </PageHero>
 
     <!-- Démarche -->
     <section class="bg-white py-[120px]">
       <div class="mx-auto max-w-[1280px] px-8">
-        <p v-reveal class="eyebrow mb-4">Notre démarche</p>
+        <p v-reveal class="eyebrow mb-4">{{ c.demarche.eyebrow }}</p>
         <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir">
-          Du terrain <span class="text-orange italic font-normal">à la livraison.</span>
+          {{ c.demarche.titre }} <span class="text-orange italic font-normal">{{ c.demarche.titre_accent }}</span>
         </h2>
 
         <div class="relative grid gap-8 md:grid-cols-3 mt-[60px]">
@@ -47,7 +37,7 @@ const demarche = [
           <div aria-hidden="true" class="hidden md:block absolute top-[88px] left-[16%] right-[16%] h-px bg-gradient-to-r from-palm via-orange to-palm opacity-40"></div>
           <div
             v-for="(step, i) in demarche"
-            :key="step.titre"
+            :key="i"
             v-reveal="i * 150"
             class="relative bg-white rounded px-8 pt-12 pb-10 text-center shadow-[0_4px_24px_rgba(0,0,0,0.05)] transition-shadow duration-300 hover:shadow-[0_10px_32px_rgba(0,0,0,0.08)]"
           >
@@ -67,9 +57,9 @@ const demarche = [
     <!-- Offre & projet -->
     <section class="glow isolate bg-noir text-white py-[120px]">
       <div class="relative z-10 mx-auto max-w-[1280px] px-8">
-        <p v-reveal class="eyebrow !text-palm mb-4">Offre & réalisations</p>
+        <p v-reveal class="eyebrow !text-palm mb-4">{{ c.offre.eyebrow }}</p>
         <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] mb-[60px]">
-          Clé en main, <span class="text-orange italic font-normal">du permis aux clés.</span>
+          {{ c.offre.titre }} <span class="text-orange italic font-normal">{{ c.offre.titre_accent }}</span>
         </h2>
         <div class="grid gap-8 lg:grid-cols-2 items-stretch">
           <article
@@ -84,7 +74,7 @@ const demarche = [
               <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-palm mb-3">{{ offre.categorie }}</p>
               <h3 class="font-display text-2xl font-semibold mb-3">{{ offre.nom }}</h3>
               <p class="text-[15px] leading-[1.7] text-white/75 mb-8">{{ offre.detail }}</p>
-              <a href="#devis" class="btn-primary mt-auto self-start">Demander un devis</a>
+              <a href="#devis" class="btn-primary mt-auto self-start">{{ c.offre.bouton }}</a>
             </div>
           </article>
           <div v-for="p in projetsConstruction" :key="p.titre" v-reveal="{ from: 'right', delay: 150 }">
@@ -94,8 +84,8 @@ const demarche = [
       </div>
     </section>
 
-    <DevisSection subject="Construction" title="Parlez-nous de votre projet de construction" activite="Construction">
-      <template #title>Un terrain, <span>un projet ?</span></template>
+    <DevisSection subject="Construction" :title="c.devis.titre_formulaire" :eyebrow="c.devis.eyebrow" :intro="c.devis.intro" activite="Construction">
+      <template #title>{{ c.devis.titre }} <span>{{ c.devis.titre_accent }}</span></template>
     </DevisSection>
   </div>
 </template>

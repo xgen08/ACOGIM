@@ -1,0 +1,20 @@
+# Dépendances et fichiers générés
+node_modules
+.nuxt
+.output
+.data
+dist
+
+# Base de données locale
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Secrets (clé des sessions /admin, accès SMTP…)
+.env
+.env.*
+!.env.example
+
+# Système
+.DS_Store

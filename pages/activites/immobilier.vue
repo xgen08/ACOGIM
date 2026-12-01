@@ -3,47 +3,41 @@ import { items } from '~/data/phototheque.js'
 
 const biens = items.filter((i) => i.categorie === 'Immobilier')
 
-const accompagnement = [
-  {
-    num: '01',
-    color: 'text-forest',
-    icon: 'home',
-    title: 'Pour les vendeurs',
-    text: "Estimation, mise en valeur du bien, mise en relation avec des acquéreurs qualifiés et suivi jusqu'à la signature."
-  },
-  {
-    num: '02',
-    color: 'text-orange',
-    icon: 'eye',
-    title: 'Pour les acquéreurs',
-    text: 'Sélection de biens correspondant à votre budget et à votre projet, vérification des documents et accompagnement administratif.'
-  }
-]
+// Textes et images modifiables depuis /admin/site/immobilier (data/sectionsImmobilier.js).
+const c = await useContenuPage('immobilier')
+
+// Accompagnement : numéros, couleurs et icônes ici, textes depuis le contenu.
+const accompagnement = computed(() =>
+  [
+    { num: '01', color: 'text-forest', icon: 'home' },
+    { num: '02', color: 'text-orange', icon: 'eye' }
+  ].map((a, i) => ({ ...a, title: c.value.accompagnement[`carte_${i + 1}_titre`], text: c.value.accompagnement[`carte_${i + 1}_texte`] }))
+)
 </script>
 
 <template>
   <div>
     <PageHero
       class="[&_h1]:whitespace-nowrap [&_h1]:leading-[1.2] [&_h1]:text-[clamp(12px,3.8vw,44px)]"
-      image="/images/placeholder/about-main.jpg"
-      eyebrow="Nos activités / Immobilier"
+      :image="c.banniere.image"
+      :eyebrow="c.banniere.eyebrow"
     >
-      Achat et vente de <span>parcelles.</span><br>
-      Construction <span>immobilière.</span><br>
-      Gestion et vente de <span>biens immobiliers.</span>
+      <template v-for="n in 3" :key="n">
+        {{ c.banniere[`ligne_${n}`] }} <span>{{ c.banniere[`ligne_${n}_accent`] }}</span><br v-if="n < 3">
+      </template>
     </PageHero>
 
     <!-- Accompagnement -->
     <section class="bg-white py-[120px]">
       <div class="mx-auto max-w-[1280px] px-8">
-        <p v-reveal class="eyebrow mb-4">Notre accompagnement</p>
+        <p v-reveal class="eyebrow mb-4">{{ c.accompagnement.eyebrow }}</p>
         <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir">
-          Vendeurs comme acquéreurs, <span class="text-orange italic font-normal">un même suivi.</span>
+          {{ c.accompagnement.titre }} <span class="text-orange italic font-normal">{{ c.accompagnement.titre_accent }}</span>
         </h2>
         <div class="grid gap-8 md:grid-cols-2 mt-[60px]">
           <div
             v-for="(a, i) in accompagnement"
-            :key="a.title"
+            :key="a.num"
             v-reveal="i * 120"
             class="bg-white rounded px-10 py-12 shadow-[0_4px_24px_rgba(0,0,0,0.05)] transition-shadow duration-300 hover:shadow-[0_10px_32px_rgba(0,0,0,0.08)]"
           >
@@ -63,12 +57,12 @@ const accompagnement = [
       <div class="relative z-10 mx-auto max-w-[1280px] px-8">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-[60px]">
           <div>
-            <p v-reveal class="eyebrow !text-palm mb-4">Biens disponibles</p>
+            <p v-reveal class="eyebrow !text-palm mb-4">{{ c.biens.eyebrow }}</p>
             <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15]">
-              Dans notre <span class="text-orange italic font-normal">photothèque.</span>
+              {{ c.biens.titre }} <span class="text-orange italic font-normal">{{ c.biens.titre_accent }}</span>
             </h2>
           </div>
-          <NuxtLink v-reveal="200" to="/phototheque" class="btn-outline !border-white/20 self-start md:self-auto">Toute la photothèque</NuxtLink>
+          <NuxtLink v-reveal="200" to="/phototheque" class="btn-outline !border-white/20 self-start md:self-auto">{{ c.biens.bouton }}</NuxtLink>
         </div>
         <div class="grid gap-6 md:grid-cols-2">
           <article
@@ -94,8 +88,8 @@ const accompagnement = [
       </div>
     </section>
 
-    <DevisSection subject="Immobilier" title="Décrivez votre projet immobilier" activite="Immobilier — achat / vente">
-      <template #title>Un bien à vendre <span>ou à acquérir ?</span></template>
+    <DevisSection subject="Immobilier" :title="c.devis.titre_formulaire" :eyebrow="c.devis.eyebrow" :intro="c.devis.intro" activite="Immobilier — achat / vente">
+      <template #title>{{ c.devis.titre }} <span>{{ c.devis.titre_accent }}</span></template>
     </DevisSection>
   </div>
 </template>

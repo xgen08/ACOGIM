@@ -3,8 +3,77 @@ import type { Serialize, Simplify } from "nitropack/types";
 declare module "nitropack/types" {
   type Awaited<T> = T extends PromiseLike<infer U> ? Awaited<U> : T
   interface InternalApi {
+    '/api/admin/contenu/:page': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/contenu/[page].get').default>>>>
+    }
+    '/api/admin/demandes/:id': {
+      'delete': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/demandes/[id].delete').default>>>>
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/demandes/[id].get').default>>>>
+      'patch': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/demandes/[id].patch').default>>>>
+    }
+    '/api/admin/demandes/export': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/demandes/export.get').default>>>>
+    }
+    '/api/admin/demandes': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/demandes/index.get').default>>>>
+    }
+    '/api/admin/pages/:slug': {
+      'delete': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/pages/[slug].delete').default>>>>
+      'patch': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/pages/[slug].patch').default>>>>
+    }
+    '/api/admin/pages/:slug/assets': {
+      'post': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/pages/[slug]/assets.post').default>>>>
+    }
+    '/api/admin/pages/:slug/assets/:id': {
+      'delete': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/pages/[slug]/assets/[id].delete').default>>>>
+    }
+    '/api/admin/pages/:slug/sections': {
+      'post': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/pages/[slug]/sections.post').default>>>>
+    }
+    '/api/admin/pages/:slug/sections/:id': {
+      'delete': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/pages/[slug]/sections/[id].delete').default>>>>
+    }
+    '/api/admin/pages': {
+      'post': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/pages/index.post').default>>>>
+    }
+    '/api/admin/sections/:page/:section': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/sections/[page]/[section].get').default>>>>
+      'put': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/sections/[page]/[section].put').default>>>>
+    }
+    '/api/admin/stats': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/admin/stats.get').default>>>>
+    }
+    '/api/auth/login': {
+      'post': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/auth/login.post').default>>>>
+    }
+    '/api/auth/logout': {
+      'post': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/auth/logout.post').default>>>>
+    }
+    '/api/auth/setup': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/auth/setup.get').default>>>>
+      'post': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/auth/setup.post').default>>>>
+    }
+    '/api/contenus/:page': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/contenus/[page].get').default>>>>
+    }
+    '/api/demandes': {
+      'post': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/demandes.post').default>>>>
+    }
+    '/api/pages/:slug': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/pages/[slug].get').default>>>>
+    }
+    '/api/pages': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/api/pages/index.get').default>>>>
+    }
+    '/uploads/**:chemin': {
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/routes/uploads/[...chemin].get').default>>>>
+    }
     '/__nuxt_error': {
       'default': Simplify<Serialize<Awaited<ReturnType<typeof import('../../node_modules/@nuxt/nitro-server/dist/runtime/handlers/renderer').default>>>>
+    }
+    '/api/_auth/session': {
+      'delete': Simplify<Serialize<Awaited<ReturnType<typeof import('../../node_modules/nuxt-auth-utils/dist/runtime/server/api/session.delete').default>>>>
+      'get': Simplify<Serialize<Awaited<ReturnType<typeof import('../../node_modules/nuxt-auth-utils/dist/runtime/server/api/session.get').default>>>>
     }
     '/__nuxt_island/**': {
       'default': Simplify<Serialize<Awaited<ReturnType<typeof import('../../server/#internal/nuxt/island-renderer').default>>>>

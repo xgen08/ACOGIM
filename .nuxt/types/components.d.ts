@@ -15,6 +15,7 @@ type LazyComponent<T> = DefineComponent<HydrationStrategies, {}, {}, {}, {}, {},
 
 interface _GlobalComponents {
   AppIcon: typeof import("../../components/AppIcon.vue")['default']
+  AppToasts: typeof import("../../components/AppToasts.vue")['default']
   CtaBanner: typeof import("../../components/CtaBanner.vue")['default']
   DevisForm: typeof import("../../components/DevisForm.vue")['default']
   DevisSection: typeof import("../../components/DevisSection.vue")['default']
@@ -22,6 +23,7 @@ interface _GlobalComponents {
   ProjetCard: typeof import("../../components/ProjetCard.vue")['default']
   TheFooter: typeof import("../../components/TheFooter.vue")['default']
   TheHeader: typeof import("../../components/TheHeader.vue")['default']
+  AuthState: typeof import("../../node_modules/nuxt-auth-utils/dist/runtime/app/components/AuthState.vue")['default']
   NuxtWelcome: typeof import("../../node_modules/nuxt/dist/app/components/welcome.vue")['default']
   NuxtLayout: typeof import("../../node_modules/nuxt/dist/app/components/nuxt-layout")['default']
   NuxtErrorBoundary: typeof import("../../node_modules/nuxt/dist/app/components/nuxt-error-boundary.vue")['default']
@@ -46,6 +48,7 @@ interface _GlobalComponents {
   Body: typeof import("../../node_modules/nuxt/dist/head/runtime/components")['Body']
   NuxtIsland: typeof import("../../node_modules/nuxt/dist/app/components/nuxt-island")['default']
   LazyAppIcon: LazyComponent<typeof import("../../components/AppIcon.vue")['default']>
+  LazyAppToasts: LazyComponent<typeof import("../../components/AppToasts.vue")['default']>
   LazyCtaBanner: LazyComponent<typeof import("../../components/CtaBanner.vue")['default']>
   LazyDevisForm: LazyComponent<typeof import("../../components/DevisForm.vue")['default']>
   LazyDevisSection: LazyComponent<typeof import("../../components/DevisSection.vue")['default']>
@@ -53,6 +56,7 @@ interface _GlobalComponents {
   LazyProjetCard: LazyComponent<typeof import("../../components/ProjetCard.vue")['default']>
   LazyTheFooter: LazyComponent<typeof import("../../components/TheFooter.vue")['default']>
   LazyTheHeader: LazyComponent<typeof import("../../components/TheHeader.vue")['default']>
+  LazyAuthState: LazyComponent<typeof import("../../node_modules/nuxt-auth-utils/dist/runtime/app/components/AuthState.vue")['default']>
   LazyNuxtWelcome: LazyComponent<typeof import("../../node_modules/nuxt/dist/app/components/welcome.vue")['default']>
   LazyNuxtLayout: LazyComponent<typeof import("../../node_modules/nuxt/dist/app/components/nuxt-layout")['default']>
   LazyNuxtErrorBoundary: LazyComponent<typeof import("../../node_modules/nuxt/dist/app/components/nuxt-error-boundary.vue")['default']>

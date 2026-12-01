@@ -1,6 +1,10 @@
 <script setup>
 import { histoire, equipe } from '~/data/entreprise.js'
 
+// Textes et images modifiables depuis /admin/site/qui-sommes-nous (data/sectionsQuiSommesNous.js).
+// histoire.provisoire / equipe.provisoire (data/entreprise.js) gardent l'affichage « Contenu provisoire ».
+const c = await useContenuPage('qui-sommes-nous')
+
 // Structure : cahier des charges docs/AGOCIM_2.md, menu 2 (six sous-rubriques).
 const rubriques = [
   { id: 'presentation', label: 'Présentation' },
@@ -21,49 +25,54 @@ const acronyme = [
   { lettres: 'CI', mot: "Côte d'Ivoire", accent: true }
 ]
 
-const fiche = [
-  { valeur: 'SARL', label: 'Forme juridique' },
-  { valeur: '02', label: "Pôles d'activité" },
-  { valeur: 'Bingerville', label: 'Siège, Abidjan' }
-]
+const fiche = computed(() =>
+  [1, 2, 3].map((n) => ({ valeur: c.value.fiche[`fiche_${n}_valeur`], label: c.value.fiche[`fiche_${n}_label`] })).filter((f) => f.valeur || f.label)
+)
 
-const valeurs = [
-  { icon: 'check', color: 'text-forest', title: 'Professionnalisme', desc: 'Maîtrise technique et rigueur dans chaque intervention.' },
-  { icon: 'shield', color: 'text-orange', title: 'Intégrité', desc: 'Transparence avec nos clients, nos partenaires et nos équipes.' },
-  { icon: 'award', color: 'text-forest', title: 'Qualité', desc: 'Des solutions fiables, durables et performantes.' },
-  { icon: 'layers', color: 'text-orange', title: 'Innovation', desc: 'La recherche constante de meilleures façons de faire.' },
-  { icon: 'eye', color: 'text-forest', title: 'Sécurité', desc: 'La protection des personnes, des sites et des équipements.' }
-]
+const etapes = computed(() =>
+  [1, 2, 3, 4]
+    .map((n) => ({ annee: c.value.histoire[`etape_${n}_annee`], titre: c.value.histoire[`etape_${n}_titre`], texte: c.value.histoire[`etape_${n}_texte`] }))
+    .filter((e) => e.annee || e.titre || e.texte)
+)
 
-const poles = [
-  {
-    icon: 'home',
-    title: 'Pôle immobilier',
-    desc: 'Acquisition de terrains et de biens, construction civile et industrielle, gestion et vente de biens immobiliers.',
-    to: '/activites/immobilier'
-  },
-  {
-    icon: 'settings',
-    title: 'Pôle industriel',
-    desc: 'Études techniques, réalisation, maintenance, conseil, formation et accompagnement à la certification ISO.',
-    to: '/activites/industrie'
-  }
+// Valeurs : icônes et couleurs ici, textes depuis le contenu.
+const styleValeurs = [
+  { icon: 'check', color: 'text-forest' },
+  { icon: 'shield', color: 'text-orange' },
+  { icon: 'award', color: 'text-forest' },
+  { icon: 'layers', color: 'text-orange' },
+  { icon: 'eye', color: 'text-forest' }
 ]
+const valeurs = computed(() =>
+  styleValeurs.map((v, i) => ({ ...v, title: c.value.valeurs[`valeur_${i + 1}_titre`], desc: c.value.valeurs[`valeur_${i + 1}_texte`] })).filter((v) => v.title || v.desc)
+)
+
+const membres = computed(() =>
+  equipe.membres.map((_, i) => {
+    const v = c.value.equipe
+    const n = i + 1
+    return { nom: v[`membre_${n}_nom`], fonction: v[`membre_${n}_fonction`], expertise: v[`membre_${n}_expertise`], photo: v[`membre_${n}_photo`] }
+  }).filter((m) => m.nom || m.fonction)
+)
+
+// Pôles : icônes et liens ici, textes depuis le contenu.
+const poles = computed(() =>
+  [
+    { icon: 'home', to: '/activites/immobilier' },
+    { icon: 'settings', to: '/activites/industrie' }
+  ].map((p, i) => ({ ...p, title: c.value.poles[`pole_${i + 1}_titre`], desc: c.value.poles[`pole_${i + 1}_texte`] }))
+)
 
 const initiales = (nom) =>
-  nom === 'À compléter'
+  !nom || nom === 'À compléter'
     ? '?'
     : nom.replace(/^M(me|lle)?\.\s*/, '').split(/\s+/).map((m) => m[0]).slice(0, 2).join('').toUpperCase()
 </script>
 
 <template>
   <div>
-    <PageHero
-      image="/images/placeholder/cta-bg.jpg"
-      eyebrow="Qui sommes-nous"
-      lead="ACOGIM-CI SARL accompagne particuliers, entreprises et partenaires institutionnels dans leurs projets immobiliers et industriels."
-    >
-      Une entreprise, <span>deux pôles d'expertise.</span>
+    <PageHero :image="c.banniere.image" :eyebrow="c.banniere.eyebrow" :lead="c.banniere.introduction">
+      {{ c.banniere.titre }} <span>{{ c.banniere.titre_accent }}</span>
     </PageHero>
 
     <!-- Fiche d'identité, à cheval sur le hero -->
@@ -71,7 +80,7 @@ const initiales = (nom) =>
       <div class="grid sm:grid-cols-3 bg-white rounded shadow-[0_10px_40px_rgba(0,0,0,0.08)]">
         <div
           v-for="(f, i) in fiche"
-          :key="f.label"
+          :key="i"
           v-reveal="i * 100"
           class="px-8 py-8 text-center sm:border-l first:border-l-0 border-black/5 max-sm:border-t max-sm:first:border-t-0"
         >
@@ -96,18 +105,15 @@ const initiales = (nom) =>
     <section id="presentation" class="bg-white py-[110px] scroll-mt-44">
       <div class="mx-auto max-w-[1280px] px-8 grid gap-16 lg:gap-[100px] lg:grid-cols-2 items-center">
         <div v-reveal="{ from: 'left' }">
-          <p class="eyebrow mb-4">Présentation générale</p>
+          <p class="eyebrow mb-4">{{ c.presentation.eyebrow }}</p>
           <h2 class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir mb-6">
-            ACOGIM-CI SARL, <span class="text-orange italic font-normal">immobilier et industrie.</span>
+            {{ c.presentation.titre }} <span class="text-orange italic font-normal">{{ c.presentation.titre_accent }}</span>
           </h2>
-          <p class="text-[17px] leading-[1.9] text-muted mb-5">
-            ACOGIM-CI est une société à responsabilité limitée (SARL) dont le siège est à
-            Bingerville, Abidjan. Elle est spécialisée dans deux domaines d'activités stratégiques :
-            l'immobilier et l'industrie.
-          </p>
-          <p class="text-[17px] leading-[1.9] text-muted mb-10">
-            Elle accompagne les particuliers, les entreprises et les partenaires institutionnels
-            en proposant des solutions adaptées à leurs besoins et aux exigences de leur secteur.
+          <p v-for="(cle, j) in ['paragraphe_1', 'paragraphe_2']" :key="cle" class="text-[17px] leading-[1.9] text-muted whitespace-pre-line" :class="j === 0 ? 'mb-5' : 'mb-10'">
+            <template v-for="(morceau, k) in enGras(c.presentation[cle])" :key="k">
+              <strong v-if="morceau.gras" class="font-semibold text-charcoal">{{ morceau.texte }}</strong>
+              <template v-else>{{ morceau.texte }}</template>
+            </template>
           </p>
           <p class="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted mb-4">Notre nom</p>
           <ul class="grid grid-cols-3 gap-3">
@@ -125,9 +131,9 @@ const initiales = (nom) =>
         </div>
 
         <div v-reveal="{ from: 'right', delay: 150 }" class="relative h-[420px] md:h-[520px]">
-          <img :src="asset('/images/placeholder/about-main.jpg')" alt="" class="w-[85%] h-full object-cover rounded" />
+          <img :src="asset(c.presentation.image)" alt="" class="w-[85%] h-full object-cover rounded" />
           <img
-            :src="asset('/images/placeholder/about-overlay.jpg')"
+            :src="asset(c.presentation.image_secondaire)"
             alt=""
             class="hidden md:block absolute -bottom-10 right-0 w-[55%] h-[55%] object-cover rounded border-8 border-white shadow-[0_20px_60px_rgba(0,0,0,0.15)]"
           />
@@ -135,14 +141,14 @@ const initiales = (nom) =>
       </div>
     </section>
 
-    <!-- 2. Notre histoire (contenu provisoire : data/entreprise.js) -->
+    <!-- 2. Notre histoire (contenu provisoire : modifiable dans /admin/site/qui-sommes-nous/histoire) -->
     <section id="histoire" class="bg-concrete py-[110px] scroll-mt-44">
       <div class="mx-auto max-w-[1280px] px-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p v-reveal class="eyebrow mb-4">Notre histoire</p>
+            <p v-reveal class="eyebrow mb-4">{{ c.histoire.eyebrow }}</p>
             <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir">
-              Les étapes <span class="text-orange italic font-normal">qui nous ont construits.</span>
+              {{ c.histoire.titre }} <span class="text-orange italic font-normal">{{ c.histoire.titre_accent }}</span>
             </h2>
           </div>
           <span v-if="histoire.provisoire" class="px-3 py-1.5 rounded-full bg-noir/[0.06] text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
@@ -152,7 +158,7 @@ const initiales = (nom) =>
 
         <ol class="relative mt-[60px] grid gap-10 md:grid-cols-4 md:gap-6">
           <span aria-hidden="true" class="hidden md:block absolute top-[11px] left-0 right-0 h-px bg-black/10"></span>
-          <li v-for="(e, i) in histoire.etapes" :key="e.titre" v-reveal="i * 120" class="relative pl-10 md:pl-0">
+          <li v-for="(e, i) in etapes" :key="i" v-reveal="i * 120" class="relative pl-10 md:pl-0">
             <span aria-hidden="true" class="absolute left-0 top-0 md:static block w-6 h-6 rounded-full border-4 border-concrete bg-palm ring-1 ring-palm/40 md:mb-8"></span>
             <p class="text-[12px] font-semibold uppercase tracking-[0.15em] text-forest mb-2">{{ e.annee }}</p>
             <h3 class="font-body text-lg font-semibold text-noir mb-2">{{ e.titre }}</h3>
@@ -164,32 +170,24 @@ const initiales = (nom) =>
 
     <!-- 3 & 4. Vision et mission -->
     <section id="vision" class="glow isolate bg-noir text-white py-[110px] scroll-mt-44">
-      <img :src="asset('/images/placeholder/stats-bg.jpg')" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover" />
+      <img :src="asset(c.vision.image)" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover" />
       <div class="absolute inset-0 -z-10 bg-noir/85"></div>
       <div class="relative z-10 mx-auto max-w-[1280px] px-8 grid gap-6 md:grid-cols-2">
         <div v-reveal="{ from: 'left' }" class="rounded bg-white/[0.08] border border-white/10 backdrop-blur-md p-10 md:p-12">
           <AppIcon name="eye" class="w-10 h-10 text-palm mb-6" />
-          <p class="eyebrow !text-palm mb-4">Notre vision</p>
+          <p class="eyebrow !text-palm mb-4">{{ c.vision.vision_eyebrow }}</p>
           <h2 class="font-display text-3xl font-semibold leading-[1.2] mb-5">
-            Devenir un <span class="text-orange italic font-normal">partenaire de référence.</span>
+            {{ c.vision.vision_titre }} <span class="text-orange italic font-normal">{{ c.vision.vision_titre_accent }}</span>
           </h2>
-          <p class="text-[16px] leading-[1.9] text-white/75">
-            ACOGIM-CI ambitionne de devenir un partenaire de référence dans l'immobilier et
-            l'industrie, en apportant des solutions fiables, durables et performantes, et en
-            contribuant durablement au développement de ses clients et de ses partenaires.
-          </p>
+          <p class="text-[16px] leading-[1.9] text-white/75 whitespace-pre-line">{{ c.vision.vision_texte }}</p>
         </div>
         <div v-reveal="{ from: 'right', delay: 150 }" class="rounded bg-white/[0.08] border border-white/10 backdrop-blur-md p-10 md:p-12">
           <AppIcon name="clipboard" class="w-10 h-10 text-palm mb-6" />
-          <p class="eyebrow !text-palm mb-4">Notre mission</p>
+          <p class="eyebrow !text-palm mb-4">{{ c.vision.mission_eyebrow }}</p>
           <h2 class="font-display text-3xl font-semibold leading-[1.2] mb-5">
-            Des solutions <span class="text-orange italic font-normal">adaptées à chaque projet.</span>
+            {{ c.vision.mission_titre }} <span class="text-orange italic font-normal">{{ c.vision.mission_titre_accent }}</span>
           </h2>
-          <p class="text-[16px] leading-[1.9] text-white/75">
-            Accompagner les particuliers, les entreprises et les partenaires institutionnels
-            dans la réalisation de leurs projets, avec des solutions adaptées à leurs besoins
-            et aux exigences de leur secteur, fondées sur l'écoute et la maîtrise technique.
-          </p>
+          <p class="text-[16px] leading-[1.9] text-white/75 whitespace-pre-line">{{ c.vision.mission_texte }}</p>
         </div>
       </div>
     </section>
@@ -197,14 +195,14 @@ const initiales = (nom) =>
     <!-- 5. Nos valeurs -->
     <section id="valeurs" class="bg-white py-[110px] scroll-mt-44">
       <div class="mx-auto max-w-[1280px] px-8">
-        <p v-reveal class="eyebrow mb-4">Nos valeurs</p>
+        <p v-reveal class="eyebrow mb-4">{{ c.valeurs.eyebrow }}</p>
         <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir">
-          Ce qui guide <span class="text-orange italic font-normal">chacune de nos actions.</span>
+          {{ c.valeurs.titre }} <span class="text-orange italic font-normal">{{ c.valeurs.titre_accent }}</span>
         </h2>
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-5 mt-[60px]">
           <div
             v-for="(v, i) in valeurs"
-            :key="v.title"
+            :key="i"
             v-reveal="i * 100"
             class="p-8 bg-white rounded shadow-[0_4px_24px_rgba(0,0,0,0.05)] transition-shadow duration-300 hover:shadow-[0_10px_32px_rgba(0,0,0,0.08)]"
           >
@@ -216,14 +214,14 @@ const initiales = (nom) =>
       </div>
     </section>
 
-    <!-- 6. Notre équipe (contenu provisoire : data/entreprise.js) -->
+    <!-- 6. Notre équipe (contenu provisoire : modifiable dans /admin/site/qui-sommes-nous/equipe) -->
     <section id="equipe" class="bg-concrete py-[110px] scroll-mt-44">
       <div class="mx-auto max-w-[1280px] px-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p v-reveal class="eyebrow mb-4">Notre équipe</p>
+            <p v-reveal class="eyebrow mb-4">{{ c.equipe.eyebrow }}</p>
             <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir">
-              Les femmes et les hommes <span class="text-orange italic font-normal">d'ACOGIM-CI.</span>
+              {{ c.equipe.titre }} <span class="text-orange italic font-normal">{{ c.equipe.titre_accent }}</span>
             </h2>
           </div>
           <span v-if="equipe.provisoire" class="px-3 py-1.5 rounded-full bg-noir/[0.06] text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
@@ -233,8 +231,8 @@ const initiales = (nom) =>
 
         <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 mt-[60px]">
           <article
-            v-for="(m, i) in equipe.membres"
-            :key="m.fonction"
+            v-for="(m, i) in membres"
+            :key="i"
             v-reveal="i * 120"
             class="bg-white rounded overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.05)]"
           >
@@ -256,12 +254,12 @@ const initiales = (nom) =>
 
     <!-- Nos deux pôles (résumé avec liens) -->
     <section id="poles" class="glow isolate bg-noir text-white py-[110px] scroll-mt-44">
-      <img :src="asset('/images/placeholder/construction-site.jpg')" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover" />
+      <img :src="asset(c.poles.image)" alt="" class="absolute inset-0 -z-10 w-full h-full object-cover" />
       <div class="absolute inset-0 -z-10 bg-noir/80"></div>
       <div class="relative z-10 mx-auto max-w-[1280px] px-8">
-        <p v-reveal class="eyebrow !text-palm mb-4">Nos domaines d'activité</p>
+        <p v-reveal class="eyebrow !text-palm mb-4">{{ c.poles.eyebrow }}</p>
         <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] mb-[60px]">
-          Deux pôles, <span class="text-orange italic font-normal">une seule exigence.</span>
+          {{ c.poles.titre }} <span class="text-orange italic font-normal">{{ c.poles.titre_accent }}</span>
         </h2>
         <div class="grid gap-6 md:grid-cols-2">
           <NuxtLink

@@ -1,9 +1,0 @@
-{
-  "pid": 11555,
-  "startedAt": 1794500873805,
-  "command": "dev",
-  "cwd": "/Users/mac/Desktop/Perso/ACOGIM/acogim-ci-site",
-  "port": 3456,
-  "hostname": "::1",
-  "url": "http://[::1]:3456"
-}

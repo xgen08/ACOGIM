@@ -1,79 +1,36 @@
 <script setup>
 import { projets } from '~/data/projets.js'
 import { annonces } from '~/data/annonces.js'
-import { chiffres, dateChiffres } from '~/data/chiffres.js'
+import { slides as photosBanniere } from '~/data/sectionsAccueil.js'
 
 // Ordre des sections : cahier des charges docs/AGOCIM_2.md, menu 1 (Accueil).
 
-// Pôles d'activité (immobilier et industrie).
-const poles = [
-  {
-    key: 'immobilier',
-    num: '01',
-    accent: 'text-forest',
-    bar: 'bg-palm',
-    icon: 'home',
-    titre: 'Pôle immobilier',
-    image: '/images/placeholder/projet-immobilier.jpg',
-    texte: "Terrains, biens immobiliers, projets de construction : nous accompagnons particuliers, entreprises et investisseurs à chaque étape.",
-    services: [
-      'Acquisition de terrains et de biens immobiliers',
-      'Construction civile et industrielle',
-      'Gestion immobilière',
-      'Vente de biens immobiliers'
-    ],
-    bouton: 'Découvrir nos services immobiliers',
-    to: '/activites/immobilier'
-  },
-  {
-    key: 'industrie',
-    num: '02',
-    accent: 'text-orange',
-    bar: 'bg-orange',
-    icon: 'settings',
-    titre: 'Pôle industriel',
-    image: '/images/placeholder/stats-bg.jpg',
-    texte: "Des prestations techniques pour les entreprises, les industries et les organismes, de l'étude à l'amélioration continue.",
-    services: [
-      'Études techniques et ingénierie',
-      'Réalisation de projets industriels',
-      'Maintenance industrielle',
-      'Conseil et accompagnement',
-      'Formation professionnelle',
-      'Accompagnement à la certification ISO'
-    ],
-    bouton: 'Découvrir nos services industriels',
-    to: '/activites/industrie'
-  }
-]
+// Textes et images de l'accueil, modifiables depuis /admin/site/accueil (data/sectionsAccueil.js).
+const c = await useContenuPage('accueil')
+const lignes = (texte) => (texte || '').split('\n').map((l) => l.trim()).filter(Boolean)
 
-// Engagements (qualité, sécurité, satisfaction client).
-const engagements = [
-  {
-    icon: 'award',
-    color: 'text-forest',
-    title: 'Qualité',
-    desc: 'Des solutions fiables, durables et performantes, suivies avec rigueur de l’étude à la livraison.'
-  },
-  {
-    icon: 'shield',
-    color: 'text-orange',
-    title: 'Sécurité',
-    desc: 'La sécurité des personnes, des sites et des équipements est intégrée à chacune de nos interventions.'
-  },
-  {
-    icon: 'users',
-    color: 'text-forest',
-    title: 'Satisfaction client',
-    desc: "L'écoute de vos besoins guide nos propositions, avec un interlocuteur dédié tout au long du projet."
-  },
-  // {
-  //   icon: 'check',
-  //   color: 'text-orange',
-  //   title: 'Professionnalisme',
-  //   desc: 'Maîtrise technique, transparence et recherche constante de l’excellence.'
-  // }
+// Pôles d'activité (immobilier et industrie) : mise en forme ici, textes et photos depuis le contenu.
+const polesMiseEnForme = [
+  { key: 'immobilier', num: '01', accent: 'text-forest', bar: 'bg-palm', icon: 'home', to: '/activites/immobilier' },
+  { key: 'industrie', num: '02', accent: 'text-orange', bar: 'bg-orange', icon: 'settings', to: '/activites/industrie' }
 ]
+const poles = computed(() =>
+  polesMiseEnForme.map((p, i) => {
+    const v = c.value.poles
+    const n = i + 1
+    return {
+      ...p,
+      titre: v[`pole_${n}_titre`],
+      image: v[`pole_${n}_image`],
+      texte: v[`pole_${n}_texte`],
+      services: lignes(v[`pole_${n}_services`]),
+      bouton: v[`pole_${n}_bouton`]
+    }
+  })
+)
+
+// Engagements (qualité, sécurité, satisfaction client) : icônes ici, textes depuis le contenu.
+const iconesEngagements = ['award', 'shield', 'users']
 
 // Réalisations : filtre par pôle.
 const poleDe = (p) => (p.categorie === 'Industrie' ? 'Industrie' : 'Immobilier')
@@ -122,18 +79,28 @@ const formatDate = (iso) =>
 // Bannière : carrousel de photos (fondu enchaîné toutes les 6 s), dans un ordre aléatoire.
 // `position` cadre la photo (sujet à droite, hors du texte) ;
 // `miroir` retourne l'image horizontalement (uniquement pour des photos sans texte).
-const slides = [
-  { src: '/images/hero/industrie-plan-technique.webp', position: 'object-[80%_50%]', alt: 'Plan technique d’une pièce mécanique' },
-  { src: '/images/hero/immobilier-plans-villa.avif', position: 'object-[70%_50%]', alt: 'Plans et façades d’une villa' },
-  { src: '/images/hero/immobilier-plan-rdc.jpg', position: 'object-[70%_50%]', alt: 'Plan du rez-de-chaussée d’une maison' },
-  { src: '/images/hero/immobilier-plan-maison.webp', position: 'object-[70%_50%]', alt: 'Plan d’une maison de plain-pied' },
-  { src: '/images/hero/chantier-villa.webp', position: 'object-[60%_50%]', alt: 'Construction d’une villa R+1' },
-  { src: '/images/hero/industrie-tablette.avif', position: 'object-[75%_35%]', alt: 'Technicien contrôlant une installation industrielle sur tablette' },
-  { src: '/images/hero/chantier-grues.avif', position: 'object-[50%_60%]', alt: 'Chantier de plusieurs immeubles avec grues' },
-  { src: '/images/hero/industrie-maintenance-ligne.webp', position: 'object-[65%_50%]', alt: 'Technicien en maintenance sur une ligne de production' },
-  { src: '/images/hero/chantier-coffrage.jpeg', position: 'object-center', alt: 'Coffrage d’une dalle sur un chantier' },
-  { src: '/images/hero/industrie-courroie.jpeg', position: 'object-[30%_35%]', miroir: true, alt: 'Technicien réglant la courroie d’une machine' }
-]
+// Photos et descriptions : contenu modifiable (photo_1…photo_10) ; cadrage propre à chaque photo d'origine.
+// Une photo remplacée depuis l'admin est centrée et n'est pas retournée.
+const cadrages = {
+  '/images/hero/industrie-plan-technique.webp': { position: 'object-[80%_50%]' },
+  '/images/hero/immobilier-plans-villa.avif': { position: 'object-[70%_50%]' },
+  '/images/hero/immobilier-plan-rdc.jpg': { position: 'object-[70%_50%]' },
+  '/images/hero/immobilier-plan-maison.webp': { position: 'object-[70%_50%]' },
+  '/images/hero/chantier-villa.webp': { position: 'object-[60%_50%]' },
+  '/images/hero/industrie-tablette.avif': { position: 'object-[75%_35%]' },
+  '/images/hero/chantier-grues.avif': { position: 'object-[50%_60%]' },
+  '/images/hero/industrie-maintenance-ligne.webp': { position: 'object-[65%_50%]' },
+  '/images/hero/chantier-coffrage.jpeg': { position: 'object-center' },
+  '/images/hero/industrie-courroie.jpeg': { position: 'object-[30%_35%]', miroir: true }
+}
+const descriptionsPhotos = Object.fromEntries(photosBanniere)
+const slides = computed(() =>
+  Array.from({ length: 10 }, (_, i) => {
+    const src = c.value.banniere[`photo_${i + 1}`]
+    // Description connue pour les photos d'origine ; une photo remplacée est décorative (alt vide).
+    return { src, alt: descriptionsPhotos[src] ?? '', position: 'object-center', ...cadrages[src] }
+  }).filter((s) => s.src)
+)
 const slideActive = ref(0)
 // La photo n'apparaît qu'une fois la page chargée : la première est tirée au sort côté
 // navigateur, sans afficher d'abord une autre photo.
@@ -153,7 +120,7 @@ function melanger(liste) {
 
 function photoSuivante() {
   if (!fileAttente.length) {
-    fileAttente = melanger(slides.map((_, i) => i).filter((i) => i !== slideActive.value))
+    fileAttente = melanger(slides.value.map((_, i) => i).filter((i) => i !== slideActive.value))
   }
   slideActive.value = fileAttente.shift()
 }
@@ -171,7 +138,7 @@ function demarrerCarrousel() {
 }
 
 onMounted(() => {
-  slideActive.value = Math.floor(Math.random() * slides.length)
+  slideActive.value = Math.floor(Math.random() * slides.value.length)
   carrouselPret.value = true
   demarrerCarrousel()
 })
@@ -179,33 +146,23 @@ onUnmounted(() => clearInterval(slideTimer))
 
 // Section à défilement « Nos engagements » : un engagement à la fois.
 // Reprend les engagements (icône, titre, texte) et les détaille en deux points chacun.
-const pointsEngagements = {
-  'Qualité': [
-    { nom: 'De l’étude à la livraison', detail: 'Chaque projet est suivi avec la même rigueur, à chaque étape.' },
-    { nom: 'Des solutions durables', detail: 'Des réalisations fiables et performantes, pensées pour durer.' }
-  ],
-  'Sécurité': [
-    { nom: 'Les personnes d’abord', detail: 'La sécurité des équipes et des usagers guide chaque intervention.' },
-    { nom: 'Sites et équipements', detail: 'Protection des sites, des installations et des équipements.' }
-  ],
-  'Satisfaction client': [
-    { nom: 'Un interlocuteur dédié', detail: 'Un contact unique pour suivre votre projet du début à la fin.' },
-    { nom: 'À l’écoute de vos besoins', detail: 'Des propositions adaptées à vos attentes et à votre secteur.' }
-  ],
-  // 'Professionnalisme': [
-  //   { nom: 'Maîtrise technique', detail: 'Des compétences éprouvées en immobilier comme en industrie.' },
-  //   { nom: 'Transparence', detail: 'Des échanges clairs et une recherche constante de l’excellence.' }
-  // ]
-}
-const categories = engagements.map((e) => ({
-  key: e.title,
-  icon: e.icon,
-  desc: e.desc,
-  items: pointsEngagements[e.title] ?? []
-}))
+const categories = computed(() =>
+  iconesEngagements.map((icon, i) => {
+    const v = c.value.engagements
+    const n = i + 1
+    return {
+      key: v[`engagement_${n}_titre`] || `Engagement ${n}`,
+      icon,
+      desc: v[`engagement_${n}_texte`],
+      items: [1, 2]
+        .map((j) => ({ nom: v[`engagement_${n}_point_${j}`], detail: v[`engagement_${n}_point_${j}_detail`] }))
+        .filter((p) => p.nom || p.detail)
+    }
+  })
+)
 
 const activeCategory = ref(0)
-const currentCategory = computed(() => categories[activeCategory.value])
+const currentCategory = computed(() => categories.value[activeCategory.value])
 const servicesEl = ref(null)
 
 // Sur grand écran, la section est épinglée sous l'en-tête (112 px) et le
@@ -224,7 +181,7 @@ function onServicesScroll() {
   if (!servicesEl.value || !isDesktop()) return
   const { start, range } = servicesScrollRange()
   const progress = Math.min(Math.max((window.scrollY - start) / range, 0), 0.9999)
-  activeCategory.value = Math.floor(progress * categories.length)
+  activeCategory.value = Math.floor(progress * categories.value.length)
 }
 
 function selectCategory(i) {
@@ -233,7 +190,7 @@ function selectCategory(i) {
     return
   }
   const { start, range } = servicesScrollRange()
-  window.scrollTo({ top: start + ((i + 0.5) / categories.length) * range, behavior: 'smooth' })
+  window.scrollTo({ top: start + ((i + 0.5) / categories.value.length) * range, behavior: 'smooth' })
 }
 
 onMounted(() => {
@@ -252,6 +209,14 @@ onUnmounted(() => {
 const afficherRealisations = true
 const afficherOpportunites = false
 const afficherChiffres = false
+
+// Chiffres clés : contenu modifiable (chiffre_1…chiffre_4).
+const chiffres = computed(() =>
+  [1, 2, 3, 4]
+    .map((n) => ({ valeur: c.value.chiffres[`chiffre_${n}_valeur`], label: c.value.chiffres[`chiffre_${n}_label`] }))
+    .filter((x) => x.valeur || x.label)
+)
+const dateChiffres = computed(() => c.value.chiffres.date)
 </script>
 
 <template>
@@ -276,19 +241,16 @@ const afficherChiffres = false
       <div class="relative z-10 mx-auto max-w-[1280px] px-8 pt-32 pb-28 md:pt-40 md:pb-36">
         <div class="max-w-[900px]">
           <p v-reveal class="flex items-center gap-3 mb-8 text-xs font-medium uppercase tracking-[0.2em] text-palm before:block before:w-10 before:h-px before:bg-palm">
-            ACOGIM-CI · Bingerville, Côte d'Ivoire
+            {{ c.banniere.eyebrow }}
           </p>
           <h1 v-reveal="120" class="font-display font-semibold text-[clamp(23px,4.4vw,48px)] leading-[1.15] mb-8">
-            <span class="md:whitespace-nowrap">Des solutions intégrées pour vos projets</span><br>
-            <span class="text-orange italic font-normal whitespace-nowrap">immobiliers et industriels.</span>
+            <span class="md:whitespace-nowrap">{{ c.banniere.titre }}</span><br>
+            <span class="text-orange italic font-normal whitespace-nowrap">{{ c.banniere.titre_accent }}</span>
           </h1>
-          <p v-reveal="240" class="text-lg leading-[1.8] font-light text-white/70 max-w-[620px] mb-12">
-            Immobilier et industrie : deux pôles une même exigence de qualité,
-            <br> de professionnalisme et de satisfaction client.
-          </p>
+          <p v-reveal="240" class="text-lg leading-[1.8] font-light text-white/70 max-w-[620px] mb-12 whitespace-pre-line">{{ c.banniere.sous_titre }}</p>
           <div v-reveal="360" class="flex flex-col sm:flex-row gap-5">
-            <NuxtLink to="/contact" class="btn-primary">Parlons de votre projet</NuxtLink>
-            <a href="#poles" class="btn-outline">Nos deux pôles</a>
+            <NuxtLink to="/contact" class="btn-primary">{{ c.banniere.bouton_principal }}</NuxtLink>
+            <a href="#poles" class="btn-outline">{{ c.banniere.bouton_secondaire }}</a>
           </div>
         </div>
       </div>
@@ -317,32 +279,27 @@ const afficherChiffres = false
       <div class="mx-auto max-w-[1280px] px-8 grid gap-16 lg:gap-[100px] lg:grid-cols-2 items-center">
         <div v-reveal="{ from: 'left' }" class="relative h-[420px] md:h-[520px]">
           <img
-            :src="asset('/images/placeholder/about-main.jpg')"
+            :src="asset(c.presentation.image)"
             alt=""
             class="w-[85%] h-full object-cover rounded"
           />
           <div class="absolute -bottom-10 right-0 w-[240px] md:w-[280px] h-[170px] md:h-[200px] bg-palm rounded flex flex-col items-center justify-center text-noir shadow-[0_20px_60px_rgba(158,212,0,0.3)]">
-            <span class="font-display text-5xl font-bold leading-none">02</span>
-            <span class="mt-2 text-xs font-semibold uppercase tracking-[0.15em]">Pôles d'activité</span>
+            <span class="font-display text-5xl font-bold leading-none">{{ c.presentation.encart_nombre }}</span>
+            <span class="mt-2 text-xs font-semibold uppercase tracking-[0.15em]">{{ c.presentation.encart_texte }}</span>
           </div>
         </div>
         <div v-reveal="{ from: 'right', delay: 150 }">
-          <p class="eyebrow mb-4">Présentation d'ACOGIM-CI SARL</p>
+          <p class="eyebrow mb-4">{{ c.presentation.eyebrow }}</p>
           <h2 class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir mb-6">
-            Bâtir l'avenir, <span class="text-orange italic font-normal">optimiser la performance.</span>
+            {{ c.presentation.titre }} <span class="text-orange italic font-normal">{{ c.presentation.titre_accent }}</span>
           </h2>
-          <p class="text-[17px] leading-[1.9] text-muted mb-5">
-            ACOGIM-CI SARL est une société à responsabilité limitée spécialisée dans deux
-            domaines d'activités stratégiques : <strong class="font-semibold text-charcoal">l'immobilier</strong>
-            et <strong class="font-semibold text-charcoal">l'industrie</strong>. Elle accompagne les particuliers,
-            les entreprises et les partenaires institutionnels dans la réalisation de leurs projets.
+          <p v-for="(cle, j) in ['paragraphe_1', 'paragraphe_2']" :key="cle" class="text-[17px] leading-[1.9] text-muted whitespace-pre-line" :class="j === 0 ? 'mb-5' : 'mb-8'">
+            <template v-for="(morceau, k) in enGras(c.presentation[cle])" :key="k">
+              <strong v-if="morceau.gras" class="font-semibold text-charcoal">{{ morceau.texte }}</strong>
+              <template v-else>{{ morceau.texte }}</template>
+            </template>
           </p>
-          <p class="text-[17px] leading-[1.9] text-muted mb-8">
-            Guidée par la qualité, le professionnalisme, l'innovation et la satisfaction client,
-            ACOGIM-CI ambitionne de devenir un partenaire de référence, en apportant des solutions
-            fiables, durables et performantes.
-          </p>
-          <NuxtLink to="/qui-sommes-nous" class="btn-dark">Découvrir ACOGIM-CI</NuxtLink>
+          <NuxtLink to="/qui-sommes-nous" class="btn-dark">{{ c.presentation.bouton }}</NuxtLink>
         </div>
       </div>
     </section>
@@ -350,9 +307,9 @@ const afficherChiffres = false
     <!-- 3 & 4. Pôles immobilier et industriel -->
     <section id="poles" class="bg-white py-[120px] scroll-mt-28">
       <div class="mx-auto max-w-[1280px] px-8">
-        <p v-reveal class="eyebrow mb-4">Nos activités</p>
+        <p v-reveal class="eyebrow mb-4">{{ c.poles.eyebrow }}</p>
         <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir">
-          Deux pôles, <span class="text-orange italic font-normal">une même exigence.</span>
+          {{ c.poles.titre }} <span class="text-orange italic font-normal">{{ c.poles.titre_accent }}</span>
         </h2>
 
         <div class="grid gap-8 lg:grid-cols-2 mt-[60px]">
@@ -393,7 +350,7 @@ const afficherChiffres = false
     <section id="services" ref="servicesEl" class="relative bg-noir text-white lg:h-[400vh]">
       <div class="glow isolate flex items-center py-[100px] lg:py-0 lg:sticky lg:top-28 lg:h-[calc(100vh-7rem)]">
         <img
-          :src="asset('/images/placeholder/construction-site.jpg')"
+          :src="asset(c.engagements.image)"
           alt=""
           class="absolute inset-0 -z-10 w-full h-full object-cover"
         />
@@ -401,9 +358,9 @@ const afficherChiffres = false
 
         <div class="relative z-10 w-full mx-auto max-w-[1280px] px-8 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
           <div v-reveal="{ from: 'left' }">
-            <p class="eyebrow !text-palm mb-4">Nos engagements</p>
+            <p class="eyebrow !text-palm mb-4">{{ c.engagements.eyebrow }}</p>
             <h2 class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] mb-8">
-              Qualité, sécurité <span class="text-orange italic font-normal"> satisfaction client.</span>
+              {{ c.engagements.titre }} <span class="text-orange italic font-normal">{{ c.engagements.titre_accent }}</span>
             </h2>
 
             <div role="tablist" aria-label="Nos engagements" class="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
@@ -471,9 +428,9 @@ const afficherChiffres = false
       <div class="mx-auto max-w-[1280px] px-8">
         <div v-reveal class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-[60px]">
           <div>
-            <p class="eyebrow mb-4">Réalisations et références</p>
+            <p class="eyebrow mb-4">{{ c.realisations.eyebrow }}</p>
             <h2 class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir">
-              Nos projets <span class="text-orange italic font-normal">sur le terrain.</span>
+              {{ c.realisations.titre }} <span class="text-orange italic font-normal">{{ c.realisations.titre_accent }}</span>
             </h2>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -538,18 +495,18 @@ const afficherChiffres = false
       </div>
     </section>
 
-    <!-- 6. Chiffres clés (à mettre à jour dans data/chiffres.js) -->
+    <!-- 6. Chiffres clés (modifiables dans /admin/site/accueil/chiffres) -->
     <section v-if="afficherChiffres" aria-label="Chiffres clés" class="bg-noir text-white py-12">
       <div class="mx-auto max-w-[1280px] px-8">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-y-8">
           <div
-            v-for="(c, i) in chiffres"
-            :key="c.label"
+            v-for="(ch, i) in chiffres"
+            :key="i"
             v-reveal="i * 80"
             class="px-4 text-center lg:border-l first:border-l-0 border-white/10"
           >
-            <p class="font-display text-4xl md:text-5xl font-bold leading-none text-palm">{{ c.valeur }}</p>
-            <p class="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-white/70">{{ c.label }}</p>
+            <p class="font-display text-4xl md:text-5xl font-bold leading-none text-palm">{{ ch.valeur }}</p>
+            <p class="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-white/70">{{ ch.label }}</p>
           </div>
         </div>
         <p class="mt-8 text-center text-xs text-white/40">Chiffres au {{ formatDate(dateChiffres) }}</p>
@@ -561,12 +518,12 @@ const afficherChiffres = false
       <div class="mx-auto max-w-[1280px] px-8">
         <div v-reveal class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-[60px]">
           <div>
-            <p class="eyebrow mb-4">Actualités et opportunités</p>
+            <p class="eyebrow mb-4">{{ c.opportunites.eyebrow }}</p>
             <h2 class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir">
-              Les opportunités <span class="text-orange italic font-normal">immobilières du moment.</span>
+              {{ c.opportunites.titre }} <span class="text-orange italic font-normal">{{ c.opportunites.titre_accent }}</span>
             </h2>
           </div>
-          <NuxtLink to="/activites/immobilier" class="btn-text self-start md:self-auto">Tous nos services immobiliers →</NuxtLink>
+          <NuxtLink to="/activites/immobilier" class="btn-text self-start md:self-auto">{{ c.opportunites.lien }}</NuxtLink>
         </div>
 
         <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">

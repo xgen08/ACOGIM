@@ -1,17 +1,17 @@
 {
-  "date": "2026-11-12T17:41:53.931Z",
+  "date": "2026-12-01T20:43:10.684Z",
   "preset": "nitro-dev",
   "framework": {
     "name": "nuxt",
-    "version": "3.21.8"
+    "version": "3.21.11"
   },
   "versions": {
-    "nitro": "2.13.4"
+    "nitro": "2.13.6"
   },
   "dev": {
-    "pid": 31377,
+    "pid": 37110,
     "workerAddress": {
-      "socketPath": "/var/folders/93/_5ph9yfd35q86b2588tx42f80000gn/T/nitro-worker-31377-2-2-1602.sock"
+      "socketPath": "/var/folders/93/_5ph9yfd35q86b2588tx42f80000gn/T/nitro-worker-37110-1-1-3189.sock"
     }
   }
 }

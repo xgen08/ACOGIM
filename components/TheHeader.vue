@@ -131,9 +131,9 @@ const squareBtn = 'grid place-items-center w-12 h-12 xl:w-14 xl:h-14 rounded-xl 
           >
             Nous contacter
           </NuxtLink>
-          <!-- Menu (tiroir latéral), sur mobile comme sur ordinateur -->
+          <!-- Menu (tiroir latéral) : mobile et tablette uniquement, la navigation est visible sur ordinateur -->
           <button
-            :class="squareBtn"
+            :class="squareBtn" class="lg:hidden"
             :aria-expanded="open"
             aria-controls="menu-mobile"
             aria-label="Ouvrir le menu"

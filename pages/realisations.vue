@@ -1,6 +1,9 @@
 <script setup>
 import { projets } from '~/data/projets.js'
 
+// Textes et images modifiables depuis /admin/site/realisations (data/sectionsRealisations.js).
+const c = await useContenuPage('realisations')
+
 const statuts = ['Tous', 'Réalisé', 'En cours', 'À venir']
 const actif = ref('Tous')
 
@@ -12,21 +15,17 @@ const visibles = computed(() =>
 
 <template>
   <div>
-    <PageHero
-      image="/images/placeholder/hero-construction.jpg"
-      eyebrow="Réalisations"
-      lead="Les visuels ci-dessous sont des illustrations provisoires : les photos réelles de chaque chantier viendront les remplacer au fil des livraisons."
-    >
-      Nos projets, réalisés, <span>en cours et à venir.</span>
+    <PageHero :image="c.banniere.image" :eyebrow="c.banniere.eyebrow" :lead="c.banniere.introduction">
+      {{ c.banniere.titre }} <span>{{ c.banniere.titre_accent }}</span>
     </PageHero>
 
     <section class="bg-concrete py-[120px]">
       <div class="mx-auto max-w-[1280px] px-8">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-[60px]">
           <div>
-            <p v-reveal class="eyebrow mb-4">Nos projets</p>
+            <p v-reveal class="eyebrow mb-4">{{ c.projets.eyebrow }}</p>
             <h2 v-reveal="100" class="font-display font-semibold text-[clamp(32px,4vw,48px)] leading-[1.15] text-noir">
-              Présentés <span class="text-orange italic font-normal">tels qu'ils sont.</span>
+              {{ c.projets.titre }} <span class="text-orange italic font-normal">{{ c.projets.titre_accent }}</span>
             </h2>
           </div>
           <div v-reveal="200" class="flex flex-wrap gap-2" role="group" aria-label="Filtrer par statut">
