@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 py-8">
       <div class="mb-8">
-        <NuxtLink to="/admin/pages" class="text-blue-600 hover:underline">← Retour</NuxtLink>
+        <NuxtLink :to="adminUrl('/pages')" class="text-blue-600 hover:underline">← Retour</NuxtLink>
         <h1 class="text-3xl font-bold mt-2">{{ page?.titre }}</h1>
         <p class="text-gray-600 font-mono">{{ route.params.slug }}</p>
       </div>

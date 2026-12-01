@@ -1,14 +1,15 @@
 <script setup>
 definePageMeta({ layout: false })
 useHead({ title: 'Premier compte — Administration ACOGIM-CI' })
+useSeoMeta({ robots: 'noindex, nofollow' })
 
 const { fetch: rafraichirSession } = useUserSession()
 
 // Cette page ne sert qu'une fois : tant qu'aucun compte n'existe.
-const { needsSetup } = await $fetch('/api/auth/setup')
-if (!needsSetup) await navigateTo('/admin/login')
+const { needsSetup, codeRequis } = await $fetch('/api/auth/setup')
+if (!needsSetup) await navigateTo(adminUrl('/login'))
 
-const form = reactive({ nom: '', email: '', password: '', confirmation: '' })
+const form = reactive({ code: '', nom: '', email: '', password: '', confirmation: '' })
 const erreur = ref('')
 const envoi = ref(false)
 
@@ -20,9 +21,9 @@ async function creer() {
   }
   envoi.value = true
   try {
-    await $fetch('/api/auth/setup', { method: 'POST', body: { nom: form.nom, email: form.email, password: form.password } })
+    await $fetch('/api/auth/setup', { method: 'POST', body: { code: form.code, nom: form.nom, email: form.email, password: form.password } })
     await rafraichirSession()
-    await navigateTo('/admin')
+    await navigateTo(adminUrl())
   } catch (e) {
     erreur.value = e?.data?.data?.issues?.[0]?.message || e?.data?.statusMessage || 'Création impossible.'
   } finally {
@@ -43,6 +44,11 @@ const label = 'block text-[11px] font-semibold uppercase tracking-[0.15em] text-
           <p class="eyebrow mb-2">Première connexion</p>
           <h1 class="font-display text-3xl font-semibold text-noir mb-2">Créer le compte administrateur</h1>
           <p class="text-sm text-muted">Ce compte aura accès à tout le tableau de bord. Cette étape n'est proposée qu'une seule fois.</p>
+        </div>
+        <div v-if="codeRequis">
+          <label for="code" :class="label">Code d'installation</label>
+          <input id="code" v-model="form.code" type="password" required autocomplete="off" :class="champ" />
+          <p class="mt-1 text-xs text-muted">Valeur de NUXT_ADMIN_SETUP_TOKEN définie sur le serveur.</p>
         </div>
         <div>
           <label for="nom" :class="label">Nom</label>

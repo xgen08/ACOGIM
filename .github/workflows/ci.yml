@@ -63,6 +63,10 @@ jobs:
     name: Build Nuxt (Node.js)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Valeur factice : le build refuse de tourner sans ADMIN_PATH.
+      # La vraie URL de l'admin est définie uniquement sur Hostinger.
+      ADMIN_PATH: /verification-ci
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

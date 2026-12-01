@@ -4,6 +4,9 @@ import { pagesEditables } from '~/data/pagesEditables.js'
 const { user, clear } = useUserSession()
 const route = useRoute()
 
+// Jamais indexé par les moteurs de recherche.
+useSeoMeta({ robots: 'noindex, nofollow' })
+
 // Nombre de nouvelles demandes, affiché à côté de « Demandes ».
 const { data: stats, refresh } = await useFetch('/api/admin/stats', { default: () => ({ nouveau: 0 }) })
 watch(() => route.fullPath, () => refresh())
@@ -12,19 +15,19 @@ const menuOuvert = ref(false)
 watch(() => route.fullPath, () => { menuOuvert.value = false })
 
 const liens = [
-  { to: '/admin', libelle: 'Tableau de bord', icon: 'layers', exact: true },
-  { to: '/admin/demandes', libelle: 'Demandes', icon: 'clipboard', badge: true }
+  { to: adminUrl(), libelle: 'Tableau de bord', icon: 'layers', exact: true },
+  { to: adminUrl('/demandes'), libelle: 'Demandes', icon: 'clipboard', badge: true }
 ]
 
 // Pages du site modifiables (data/pagesEditables.js), regroupées sous « Pages du site ».
-const pagesSite = pagesEditables.map((p) => ({ to: `/admin/site/${p.id}`, libelle: p.titre, icon: p.icon }))
+const pagesSite = pagesEditables.map((p) => ({ to: adminUrl(`/site/${p.id}`), libelle: p.titre, icon: p.icon }))
 
 const actif = (l) => (l.exact ? route.path === l.to : route.path.startsWith(l.to))
 
 async function deconnexion() {
   await $fetch('/api/auth/logout', { method: 'POST' })
   await clear()
-  await navigateTo('/admin/login')
+  await navigateTo(adminUrl('/login'))
 }
 </script>
 
@@ -36,7 +39,7 @@ async function deconnexion() {
       :class="menuOuvert ? 'translate-x-0' : '-translate-x-full'"
     >
       <div class="px-6 py-6 border-b border-white/10">
-        <NuxtLink to="/admin" class="flex items-center gap-3">
+        <NuxtLink :to="adminUrl()" class="flex items-center gap-3">
           <img :src="asset('/images/logo/acogim-icon.png')" alt="" class="h-9 w-auto" />
           <span class="leading-tight">
             <span class="block font-display text-lg font-bold"><span class="text-palm">ACOGIM</span><span class="text-orange">-CI</span></span>

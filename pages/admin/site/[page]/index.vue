@@ -12,7 +12,7 @@ useHead({ title: () => `${page.value?.titre ?? 'Page'} — Administration ACOGIM
 <template>
   <div v-if="!page" class="py-20 text-center">
     <p class="font-display text-2xl text-noir mb-4">Page introuvable.</p>
-    <NuxtLink to="/admin" class="text-ember font-semibold">← Tableau de bord</NuxtLink>
+    <NuxtLink :to="adminUrl()" class="text-ember font-semibold">← Tableau de bord</NuxtLink>
   </div>
 
   <div v-else>
@@ -30,7 +30,7 @@ useHead({ title: () => `${page.value?.titre ?? 'Page'} — Administration ACOGIM
       <NuxtLink
         v-for="(s, i) in page.sections"
         :key="s.id"
-        :to="`/admin/site/${page.id}/${s.id}`"
+        :to="adminUrl(`/site/${page.id}/${s.id}`)"
         class="group bg-white rounded-2xl p-6 shadow-[0_4px_24px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_32px_rgba(0,0,0,0.08)] transition-shadow flex flex-col gap-4"
       >
         <div class="flex items-start justify-between gap-3">

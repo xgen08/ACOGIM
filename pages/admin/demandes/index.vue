@@ -83,11 +83,11 @@ const onglets = computed(() => [
               :key="d.id"
               class="cursor-pointer hover:bg-concrete transition-colors"
               :class="d.statut === 'nouveau' ? 'font-semibold' : ''"
-              @click="navigateTo(`/admin/demandes/${d.id}`)"
+              @click="navigateTo(adminUrl(`/demandes/${d.id}`))"
             >
               <td class="px-5 py-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap" :class="statutDemande(d.statut).pastille">{{ statutDemande(d.statut).libelle }}</span></td>
               <td class="px-5 py-4 text-noir">
-                <NuxtLink :to="`/admin/demandes/${d.id}`" class="hover:text-ember" @click.stop>{{ d.nom }}</NuxtLink>
+                <NuxtLink :to="adminUrl(`/demandes/${d.id}`)" class="hover:text-ember" @click.stop>{{ d.nom }}</NuxtLink>
               </td>
               <td class="px-5 py-4 text-muted whitespace-nowrap">{{ d.telephone }}<span v-if="d.email" class="block text-xs">{{ d.email }}</span></td>
               <td class="px-5 py-4 text-muted">{{ d.activite || d.sujet || '—' }}</td>

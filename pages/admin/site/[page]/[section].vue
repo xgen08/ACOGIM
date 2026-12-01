@@ -4,7 +4,7 @@ definePageMeta({ layout: 'admin', middleware: 'admin' })
 
 const route = useRoute()
 const url = `/api/admin/sections/${route.params.page}/${route.params.section}`
-const retour = `/admin/site/${route.params.page}`
+const retour = adminUrl(`/site/${route.params.page}`)
 const { data, error } = await useFetch(url)
 useHead({ title: () => `${data.value?.section.titre ?? 'Section'} · ${data.value?.page.titre ?? ''} — Administration ACOGIM-CI` })
 

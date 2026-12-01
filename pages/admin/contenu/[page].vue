@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-gray-50">
     <div class="max-w-6xl mx-auto px-4 py-8">
-      <NuxtLink to="/admin/contenu" class="text-blue-600 hover:underline mb-4 block">← Retour</NuxtLink>
+      <NuxtLink :to="adminUrl('/contenu')" class="text-blue-600 hover:underline mb-4 block">← Retour</NuxtLink>
       <h1 class="text-3xl font-bold mb-8">{{ contenu?.nom }}</h1>
 
       <div v-if="loading" class="text-center py-8">Chargement...</div>

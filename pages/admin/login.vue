@@ -1,13 +1,14 @@
 <script setup>
 definePageMeta({ layout: false })
 useHead({ title: 'Connexion — Administration ACOGIM-CI' })
+useSeoMeta({ robots: 'noindex, nofollow' })
 
 const { loggedIn, fetch: rafraichirSession } = useUserSession()
 
 // Aucun compte encore : on passe par la création du premier administrateur.
 const { needsSetup } = await $fetch('/api/auth/setup')
-if (needsSetup) await navigateTo('/admin/setup')
-else if (loggedIn.value) await navigateTo('/admin')
+if (needsSetup) await navigateTo(adminUrl('/setup'))
+else if (loggedIn.value) await navigateTo(adminUrl())
 
 const form = reactive({ email: '', password: '' })
 const erreur = ref('')
@@ -19,7 +20,7 @@ async function connexion() {
   try {
     await $fetch('/api/auth/login', { method: 'POST', body: form })
     await rafraichirSession()
-    await navigateTo('/admin')
+    await navigateTo(adminUrl())
   } catch (e) {
     erreur.value = e?.data?.statusMessage || 'Connexion impossible.'
   } finally {

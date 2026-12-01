@@ -35,7 +35,7 @@ async function enregistrer(afficher = true) {
 async function supprimer() {
   if (!confirm(`Supprimer définitivement la demande de ${demande.value.nom} ?`)) return
   await $fetch(`/api/admin/demandes/${route.params.id}`, { method: 'DELETE' })
-  await navigateTo('/admin/demandes')
+  await navigateTo(adminUrl('/demandes'))
 }
 
 // Numéro au format international pour WhatsApp (Côte d'Ivoire : +225).
@@ -48,11 +48,11 @@ const whatsapp = computed(() => {
 <template>
   <div v-if="error" class="py-20 text-center">
     <p class="font-display text-2xl text-noir mb-4">Demande introuvable.</p>
-    <NuxtLink to="/admin/demandes" class="text-ember font-semibold">← Retour aux demandes</NuxtLink>
+    <NuxtLink :to="adminUrl('/demandes')" class="text-ember font-semibold">← Retour aux demandes</NuxtLink>
   </div>
 
   <div v-else-if="demande">
-    <NuxtLink to="/admin/demandes" class="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ember mb-6">← Toutes les demandes</NuxtLink>
+    <NuxtLink :to="adminUrl('/demandes')" class="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ember mb-6">← Toutes les demandes</NuxtLink>
 
     <div class="flex flex-wrap items-start justify-between gap-4 mb-8">
       <div>

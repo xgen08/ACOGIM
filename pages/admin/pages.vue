@@ -78,7 +78,7 @@
               <td class="px-6 py-4">{{ page.sections?.length || 0 }} sections</td>
               <td class="px-6 py-4 flex gap-2">
                 <NuxtLink
-                  :to="`/admin/pages/${page.slug}`"
+                  :to="adminUrl(`/pages/${page.slug}`)"
                   class="px-3 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
                 >
                   Éditer
